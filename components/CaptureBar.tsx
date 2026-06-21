@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { dominantColorFromFile } from "@/lib/color";
 
 /**
  * One prominent input. "Paste anything here." Saves instantly, then refreshes
@@ -119,10 +120,20 @@ export default function CaptureBar() {
         data: { publicUrl },
       } = supabase.storage.from("media").getPublicUrl(path);
 
+      // Extract the dominant color so the image is filterable by color.
+      const color = await dominantColorFromFile(file);
+
       const res = await fetch("/api/items", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "image", media_url: publicUrl, title: file.name }),
+        body: JSON.stringify({
+          type: "image",
+          media_url: publicUrl,
+          title: file.name,
+          metadata: color
+            ? { color: color.hex, color_bucket: color.bucket }
+            : undefined,
+        }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
@@ -166,6 +177,7 @@ export default function CaptureBar() {
       >
         <textarea
           ref={ref}
+          data-capture
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={onKeyDown}

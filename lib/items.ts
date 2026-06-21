@@ -30,7 +30,12 @@ export function toItemWithTags(row: ItemRow): ItemWithTags {
  */
 export async function listItems(
   supabase: SupabaseClient,
-  opts: { q?: string | null; cursor?: string | null; tag?: string | null } = {}
+  opts: {
+    q?: string | null;
+    cursor?: string | null;
+    tag?: string | null;
+    color?: string | null;
+  } = {}
 ): Promise<ItemsPage> {
   // Tag filter: resolve item ids carrying the tag first, so cards still show
   // all of their tags (not just the matched one).
@@ -51,6 +56,7 @@ export async function listItems(
     .limit(PAGE_SIZE + 1);
 
   if (tagItemIds) query = query.in("id", tagItemIds);
+  if (opts.color) query = query.eq("metadata->>color_bucket", opts.color);
   if (opts.q) {
     query = query.textSearch("fts", opts.q, { type: "websearch", config: "simple" });
   }

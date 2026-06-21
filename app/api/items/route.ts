@@ -11,6 +11,7 @@ const createSchema = z.object({
   content: z.string().trim().max(20000).optional(),
   url: z.string().url().optional(),
   media_url: z.string().url().optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 /** GET /api/items?q=&cursor= — list the current user's items, newest first. */
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { title, content, url, media_url } = parsed.data;
+  const { title, content, url, media_url, metadata } = parsed.data;
   if (!content && !url && !media_url && !title) {
     return NextResponse.json({ error: "Empty item" }, { status: 400 });
   }
@@ -71,7 +72,7 @@ export async function POST(request: NextRequest) {
 
   const { data, error } = await supabase
     .from("items")
-    .insert({ user_id: user.id, type, title, content, url, media_url })
+    .insert({ user_id: user.id, type, title, content, url, media_url, metadata })
     .select("*")
     .single();
 

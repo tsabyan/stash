@@ -61,14 +61,14 @@
 - [x] PWA: manifest + service worker, "Add to Home Screen" (`app/manifest.ts`, `public/sw.js`)
 - [x] Share target (mobile) to save from other apps — `share_target` → `GET /share`
 
-## Phase 5 — Polish & Delight
+## Phase 5 — Polish & Delight ✅ DONE
 
-- [ ] Color-based search
-- [ ] "Serendipity" feed (random old items)
-- [ ] Keyboard shortcuts (quick capture, search)
-- [ ] Smooth animations & transitions on cards
-- [ ] Short onboarding for new users
-- [ ] Friendly empty states
+- [x] Color-based search — dominant color extracted client-side on upload (`lib/color.ts`), filter via `?color=`
+- [x] "Serendipity" feed (random old items) — `/everything` + `random_items` RPC (migration 0003)
+- [x] Keyboard shortcuts (quick capture, search) — `/` search, `c` capture, `e` serendipity, Esc blur
+- [x] Smooth animations & transitions on cards — staggered fade/slide, reduced-motion safe
+- [x] Short onboarding for new users — dismissible first-run welcome
+- [x] Friendly empty states — distinct empty vs no-results messages
 
 ---
 

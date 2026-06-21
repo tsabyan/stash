@@ -2,9 +2,18 @@ import Link from "next/link";
 import type { ItemWithTags } from "@/lib/types";
 
 /** A single masonry card. Variable height, subtle lift on hover. */
-export default function ItemCard({ item }: { item: ItemWithTags }) {
+export default function ItemCard({
+  item,
+  index = 0,
+}: {
+  item: ItemWithTags;
+  index?: number;
+}) {
   return (
-    <div className="group mb-4 break-inside-avoid overflow-hidden rounded-card border border-line bg-surface shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <div
+      className="card-enter group mb-4 break-inside-avoid overflow-hidden rounded-card border border-line bg-surface shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      style={{ animationDelay: `${Math.min(index, 12) * 30}ms` }}
+    >
       {/* Body links to the detail view. */}
       <Link href={`/item/${item.id}`} className="block p-4">
         {item.type === "link" && item.url ? (

@@ -5,7 +5,10 @@ import { signOut } from "../(auth)/actions";
 import CaptureBar from "@/components/CaptureBar";
 import MasonryGrid from "@/components/MasonryGrid";
 import SearchBar from "@/components/SearchBar";
+import ColorFilter from "@/components/ColorFilter";
 import EnrichmentPoller from "@/components/EnrichmentPoller";
+import KeyboardShortcuts from "@/components/KeyboardShortcuts";
+import Onboarding from "@/components/Onboarding";
 
 export const dynamic = "force-dynamic";
 
@@ -13,16 +16,17 @@ export const dynamic = "force-dynamic";
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; tag?: string }>;
+  searchParams: Promise<{ q?: string; tag?: string; color?: string }>;
 }) {
-  const { q, tag } = await searchParams;
+  const { q, tag, color } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { items } = await listItems(supabase, { q, tag });
+  const { items } = await listItems(supabase, { q, tag, color });
   const pending = items.some((i) => !i.enriched);
+  const filtered = Boolean(q || tag || color);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-8">
@@ -30,7 +34,14 @@ export default async function HomePage({
         <h1 className="text-xl font-semibold tracking-tight">mymind</h1>
         <div className="flex flex-1 items-center justify-end gap-3 text-sm text-muted">
           <SearchBar />
-          <span className="hidden sm:inline">{user?.email}</span>
+          <Link
+            href="/everything"
+            title="Serendipity (e)"
+            className="hidden rounded-md px-2 py-1 transition-colors hover:text-ink sm:inline"
+          >
+            Serendipity
+          </Link>
+          <span className="hidden md:inline">{user?.email}</span>
           <form action={signOut}>
             <button
               type="submit"
@@ -44,10 +55,17 @@ export default async function HomePage({
 
       <CaptureBar />
 
-      {tag && (
-        <div className="mt-6 flex items-center justify-center gap-2 text-sm text-muted">
+      <div className="mt-6">
+        <ColorFilter active={color} />
+      </div>
+
+      {(tag || color || q) && (
+        <div className="mt-4 flex items-center justify-center gap-2 text-sm text-muted">
           <span>
-            Filtered by <span className="text-ink">#{tag}</span>
+            Filtered by{" "}
+            <span className="text-ink">
+              {tag ? `#${tag}` : color ? color : `“${q}”`}
+            </span>
           </span>
           <Link href="/" className="underline-offset-2 hover:underline">
             clear
@@ -55,8 +73,22 @@ export default async function HomePage({
         </div>
       )}
 
-      <MasonryGrid items={items} />
+      {items.length === 0 && !filtered ? (
+        <Onboarding />
+      ) : (
+        <MasonryGrid
+          items={items}
+          emptyTitle={filtered ? "No matches." : "Nothing saved yet."}
+          emptyHint={
+            filtered
+              ? "Try a different search, tag, or color."
+              : "Paste a link, a note, or a quote above."
+          }
+        />
+      )}
+
       <EnrichmentPoller pending={pending} />
+      <KeyboardShortcuts />
     </main>
   );
 }
