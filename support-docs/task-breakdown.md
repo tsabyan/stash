@@ -42,17 +42,18 @@
 
 **Checkpoint:** new items automatically get relevant tags.
 
-## Phase 3 — Smart Search ✅ DONE
+## Phase 3 — Smart Search ❌ REMOVED
 
-> Free stack: Gemini gemini-embedding-001 @ 768 dims (embeddings) + Tesseract.js
-> (OCR, keyless). Migration 0004 re-dimensions the column + adds the HNSW index
-> and match_items RPC.
+> Built then reverted: semantic results surfaced loosely-related items that felt
+> off. Search is keyword-only (FTS on title/content) plus tag-name matching.
+> Migration 0005 undoes 0004 (drops embedding column, match_items RPC, HNSW
+> index; FTS back to title + content). Re-add later if semantic search is wanted.
 
-- [x] Generate embeddings during enrich → store in the `vector` column (Gemini, lib/ai.ts)
-- [x] Semantic search endpoint (pgvector cosine) — `match_items` RPC
-- [x] Combine FTS + semantic (hybrid search) — `searchItems` in lib/items.ts
-- [x] OCR for images → fill `ocr_text`, include in search (Tesseract.js, folded into FTS)
-- [x] Extract dominant image color → store in `metadata` (done in Phase 5, client-side)
+- [ ] ~~Generate embeddings during enrich~~ (reverted)
+- [ ] ~~Semantic search endpoint (pgvector cosine)~~ (reverted)
+- [ ] ~~Combine FTS + semantic (hybrid search)~~ — now keyword + tag-name match
+- [ ] ~~OCR for images~~ (reverted)
+- [x] Extract dominant image color → store in `metadata` (Phase 5, client-side)
 
 ## Phase 4 — Distribution ✅ DONE
 

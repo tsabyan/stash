@@ -1,41 +1,29 @@
 import "server-only";
 import { createHash } from "crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { generateTags, embed } from "@/lib/ai";
-import { ocrImage } from "@/lib/ocr";
+import { generateTags } from "@/lib/ai";
 
 /**
- * Enrich a saved item: OCR (images) → tags → embedding. Runs after the capture
- * response (never blocks it). Cheap by design: hashes content and reuses tags
- * from an identical earlier item instead of re-calling the model.
+ * Enrich a saved item with AI tags. Runs after the capture response (never
+ * blocks it). Cheap by design: hashes content and reuses tags from an
+ * identical earlier item instead of re-calling the model.
  */
 export async function enrichItem(itemId: string): Promise<void> {
   const supabase = createAdminClient();
 
   const { data: item, error } = await supabase
     .from("items")
-    .select("id, user_id, type, title, content, url, media_url, metadata, enriched")
+    .select("id, user_id, type, title, content, url, metadata, enriched")
     .eq("id", itemId)
     .single();
 
   if (error || !item || item.enriched) return;
 
   const og = (item.metadata ?? {}) as Record<string, unknown>;
-
-  // OCR images so text inside screenshots becomes searchable + taggable.
-  let ocrText = "";
-  if (item.type === "image" && item.media_url) {
-    ocrText = await ocrImage(item.media_url);
-    if (ocrText) {
-      await supabase.from("items").update({ ocr_text: ocrText }).eq("id", item.id);
-    }
-  }
-
   const text = [
     item.title,
     item.content,
     typeof og.description === "string" ? og.description : null,
-    ocrText || null,
     item.url,
   ]
     .filter(Boolean)
@@ -70,12 +58,6 @@ export async function enrichItem(itemId: string): Promise<void> {
       .from("items")
       .update({ metadata: { ...og, content_hash: hash } })
       .eq("id", item.id);
-
-    // Embed once for semantic search.
-    const vector = await embed(text);
-    if (vector.length > 0) {
-      await supabase.from("items").update({ embedding: vector }).eq("id", item.id);
-    }
   }
 
   if (tags.length > 0) {
