@@ -28,9 +28,10 @@ export default function SearchBar() {
   return (
     <input
       type="search"
+      data-search
       value={value}
       onChange={(e) => setValue(e.target.value)}
-      placeholder="Search…"
+      placeholder="Search…  ( / )"
       className="w-full max-w-xs rounded-lg border border-line bg-surface px-3 py-1.5 text-sm outline-none transition-colors placeholder:text-muted focus:border-accent"
     />
   );
