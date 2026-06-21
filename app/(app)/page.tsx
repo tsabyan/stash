@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { listItems } from "@/lib/items";
+import { listItems, searchItems } from "@/lib/items";
 import { signOut } from "../(auth)/actions";
 import CaptureBar from "@/components/CaptureBar";
 import MasonryGrid from "@/components/MasonryGrid";
@@ -24,7 +24,9 @@ export default async function HomePage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { items } = await listItems(supabase, { q, tag, color });
+  const { items } = q
+    ? await searchItems(supabase, { q, tag, color })
+    : await listItems(supabase, { tag, color });
   const pending = items.some((i) => !i.enriched);
   const filtered = Boolean(q || tag || color);
 

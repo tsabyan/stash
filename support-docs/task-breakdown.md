@@ -42,17 +42,17 @@
 
 **Checkpoint:** new items automatically get relevant tags.
 
-## Phase 3 — Smart Search ⏭️ DEFERRED (per PRD: next-phase, not MVP)
+## Phase 3 — Smart Search ✅ DONE
 
-> Skipped for now — keyword search (FTS) already covers MVP search. Revisit
-> when semantic search is needed; requires a dedicated embedding model + key
-> (e.g. OpenAI text-embedding-3-small, 1536 dims to match the schema).
+> Free stack: Gemini gemini-embedding-001 @ 768 dims (embeddings) + Tesseract.js
+> (OCR, keyless). Migration 0004 re-dimensions the column + adds the HNSW index
+> and match_items RPC.
 
-- [ ] Generate embeddings during enrich → store in the `vector` column
-- [ ] Semantic search endpoint (pgvector cosine)
-- [ ] Combine FTS + semantic (hybrid search)
-- [ ] OCR for images → fill `ocr_text`, include in search
-- [ ] Extract dominant image color → store in `metadata`
+- [x] Generate embeddings during enrich → store in the `vector` column (Gemini, lib/ai.ts)
+- [x] Semantic search endpoint (pgvector cosine) — `match_items` RPC
+- [x] Combine FTS + semantic (hybrid search) — `searchItems` in lib/items.ts
+- [x] OCR for images → fill `ocr_text`, include in search (Tesseract.js, folded into FTS)
+- [x] Extract dominant image color → store in `metadata` (done in Phase 5, client-side)
 
 ## Phase 4 — Distribution ✅ DONE
 

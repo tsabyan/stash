@@ -1,5 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ItemsPage, ItemWithTags } from "@/lib/types";
+import { embed } from "@/lib/ai";
+
+const SELECT = "*, item_tags(source, tags(id, name))";
 
 export const PAGE_SIZE = 30;
 
@@ -15,6 +18,50 @@ function toPrefixQuery(raw: string): string {
     .map((w) => w.replace(/[^\p{L}\p{N}]/gu, ""))
     .filter(Boolean);
   return words.map((w) => `${w}:*`).join(" & ");
+}
+
+/**
+ * Hybrid search: keyword (prefix FTS) results first, then semantic matches the
+ * keyword pass missed (by cosine similarity). Embedding the query finds items
+ * by meaning even with no shared words; falls back to keyword-only if the
+ * embedding provider is unset/unavailable.
+ */
+export async function searchItems(
+  supabase: SupabaseClient,
+  opts: { q: string; tag?: string | null; color?: string | null }
+): Promise<ItemsPage> {
+  const keyword = await listItems(supabase, opts);
+  const keywordIds = new Set(keyword.items.map((i) => i.id));
+
+  const vector = await embed(opts.q);
+  let semantic: ItemWithTags[] = [];
+
+  if (vector.length > 0) {
+    const { data } = await supabase.rpc("match_items", {
+      query_embedding: vector,
+      match_count: 30,
+    });
+    const ids = (data ?? [])
+      .filter((r: { similarity: number }) => r.similarity >= 0.5)
+      .map((r: { id: string }) => r.id)
+      .filter((id: string) => !keywordIds.has(id));
+
+    if (ids.length > 0) {
+      let q = supabase.from("items").select(SELECT).in("id", ids);
+      if (opts.color) q = q.eq("metadata->>color_bucket", opts.color);
+      const { data: rows } = await q;
+      const byId = new Map(
+        (rows ?? []).map((r) => [(r as { id: string }).id, toItemWithTags(r as ItemRow)])
+      );
+      // Preserve similarity order from the RPC.
+      semantic = ids.map((id: string) => byId.get(id)).filter(Boolean) as ItemWithTags[];
+    }
+  }
+
+  return {
+    items: [...keyword.items, ...semantic].slice(0, PAGE_SIZE),
+    nextCursor: null,
+  };
 }
 
 export type ItemRow = Record<string, unknown> & {
