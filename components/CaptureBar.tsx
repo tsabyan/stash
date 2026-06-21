@@ -108,7 +108,10 @@ export default function CaptureBar() {
       } = await supabase.auth.getUser();
       if (!user) throw new Error("Not signed in");
 
-      const ext = file.name.split(".").pop() ?? "bin";
+      // Pasted images often have no filename — derive extension from the type.
+      const ext = file.name?.includes(".")
+        ? file.name.split(".").pop()
+        : file.type.split("/")[1] || "png";
       const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
 
       const { error: upErr } = await supabase.storage
@@ -129,7 +132,7 @@ export default function CaptureBar() {
         body: JSON.stringify({
           type: "image",
           media_url: publicUrl,
-          title: file.name,
+          title: file.name || "Pasted image",
           metadata: color
             ? { color: color.hex, color_bucket: color.bucket }
             : undefined,
@@ -162,6 +165,18 @@ export default function CaptureBar() {
     if (file) void uploadImage(file);
   }
 
+  function onPaste(e: React.ClipboardEvent<HTMLTextAreaElement>) {
+    // If the clipboard holds an image, upload it instead of pasting text.
+    const item = Array.from(e.clipboardData.items).find((it) =>
+      it.type.startsWith("image/")
+    );
+    const file = item?.getAsFile();
+    if (file) {
+      e.preventDefault();
+      void uploadImage(file);
+    }
+  }
+
   return (
     <div className="mx-auto w-full max-w-2xl">
       <div
@@ -181,6 +196,7 @@ export default function CaptureBar() {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={onKeyDown}
+          onPaste={onPaste}
           rows={2}
           placeholder="Paste anything here…"
           className="w-full resize-none rounded-card border border-line bg-surface px-4 py-3 pr-12 text-base outline-none transition-colors placeholder:text-muted focus:border-accent"
@@ -211,7 +227,7 @@ export default function CaptureBar() {
         />
       </div>
       <div className="mt-2 flex h-5 items-center justify-between text-xs text-muted">
-        <span>{error ? <span className="text-red-500">{error}</span> : "Enter to save · drop or pick an image"}</span>
+        <span>{error ? <span className="text-red-500">{error}</span> : "Enter to save · drop, pick, or paste an image"}</span>
         {(saving || pending) && <span>Saving…</span>}
       </div>
     </div>
