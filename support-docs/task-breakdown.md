@@ -5,44 +5,48 @@
 
 ---
 
-## Phase 0 — Foundation
+## Phase 0 — Foundation ✅ DONE
 
-- [ ] Initialize Next.js + TypeScript + Tailwind project
-- [ ] Set up Supabase project, store env vars
-- [ ] Wire up Supabase client in `lib/supabase.ts`
-- [ ] Run the initial schema SQL migration (`items`, `tags`, `item_tags`)
-- [ ] Enable Row Level Security + per-`user_id` policies
-- [ ] Login page (Supabase Auth) + protect the `(app)` route
+- [x] Initialize Next.js + TypeScript + Tailwind project
+- [x] Set up Supabase project, store env vars
+- [x] Wire up Supabase client in `lib/supabase/` (browser, server, admin)
+- [x] Run the initial schema SQL migration (`items`, `tags`, `item_tags`)
+- [x] Enable Row Level Security + per-`user_id` policies
+- [x] Login page (Supabase Auth) + protect the `(app)` route
 
-## Phase 1 — MVP: Capture & Grid
+## Phase 1 — MVP: Capture & Grid ✅ DONE
 
-- [ ] `Item` type in `lib/types.ts`
-- [ ] `POST /api/items` route (create item, respond instantly)
-- [ ] `GET /api/items` route (list, newest first)
-- [ ] `CaptureBar` component — input for text notes
-- [ ] `MasonryGrid` + `ItemCard` components (render notes)
-- [ ] Main page shows the grid from the DB
-- [ ] `POST /api/og` route — fetch Open Graph from a URL
-- [ ] CaptureBar detects URLs → save as `type: link` + preview
-- [ ] Image upload to Supabase Storage → `type: image`
-- [ ] Detail page `/item/[id]` — view, edit, delete
-- [ ] `SearchBar` + filter via `GET /api/items?q=` (Full-Text Search)
+- [x] `Item` type in `lib/types.ts`
+- [x] `POST /api/items` route (create item, respond instantly)
+- [x] `GET /api/items` route (list, newest first)
+- [x] `CaptureBar` component — input for text notes
+- [x] `MasonryGrid` + `ItemCard` components (render notes)
+- [x] Main page shows the grid from the DB
+- [x] `POST /api/og` route — fetch Open Graph from a URL
+- [x] CaptureBar detects URLs → save as `type: link` + preview
+- [x] Image upload to Supabase Storage → `type: image`
+- [x] Detail page `/item/[id]` — view, edit, delete
+- [x] `SearchBar` + filter via `GET /api/items?q=` (Full-Text Search)
 
 **Checkpoint:** instant capture + a beautiful grid + basic search work. Demo it first.
 
-## Phase 2 — Basic AI
+## Phase 2 — Basic AI ✅ DONE
 
-- [ ] AI wrapper in `lib/ai.ts` (server-only)
-- [ ] `POST /api/enrich` route — generate tags via LLM
-- [ ] Trigger async enrich after an item is created
-- [ ] Upsert tags into `tags` + `item_tags` relations
-- [ ] Show tags on `ItemCard` & detail
-- [ ] Update the card when `enriched=true` (poll / Supabase Realtime)
-- [ ] Filter the grid by clicking a tag
+- [x] AI wrapper in `lib/ai.ts` (server-only)
+- [x] `POST /api/enrich` route — generate tags via LLM
+- [x] Trigger async enrich after an item is created
+- [x] Upsert tags into `tags` + `item_tags` relations
+- [x] Show tags on `ItemCard` & detail
+- [x] Update the card when `enriched=true` (poll / Supabase Realtime)
+- [x] Filter the grid by clicking a tag
 
 **Checkpoint:** new items automatically get relevant tags.
 
-## Phase 3 — Smart Search
+## Phase 3 — Smart Search ⏭️ DEFERRED (per PRD: next-phase, not MVP)
+
+> Skipped for now — keyword search (FTS) already covers MVP search. Revisit
+> when semantic search is needed; requires a dedicated embedding model + key
+> (e.g. OpenAI text-embedding-3-small, 1536 dims to match the schema).
 
 - [ ] Generate embeddings during enrich → store in the `vector` column
 - [ ] Semantic search endpoint (pgvector cosine)
@@ -50,12 +54,12 @@
 - [ ] OCR for images → fill `ocr_text`, include in search
 - [ ] Extract dominant image color → store in `metadata`
 
-## Phase 4 — Distribution
+## Phase 4 — Distribution ✅ DONE
 
-- [ ] Browser extension (Manifest V3) — "Save to app" button
-- [ ] Capture endpoint used by the extension (with auth)
-- [ ] PWA: manifest + service worker, "Add to Home Screen"
-- [ ] Share target (mobile) to save from other apps
+- [x] Browser extension (Manifest V3) — "Save to app" button (`extension/`)
+- [x] Capture endpoint used by the extension (with auth) — `POST /api/capture` (Bearer token + CORS)
+- [x] PWA: manifest + service worker, "Add to Home Screen" (`app/manifest.ts`, `public/sw.js`)
+- [x] Share target (mobile) to save from other apps — `share_target` → `GET /share`
 
 ## Phase 5 — Polish & Delight
 

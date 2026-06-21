@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --page: #faf8f8;
+        --surface: #fff;
+        --ink: #1a1a1a;
+        --muted: #6b6b6b;
+        --line: #ececec;
+        --accent: #2d2d2d;
+      }
+      * { box-sizing: border-box; }
+      body {
+        width: 320px;
+        margin: 0;
+        padding: 16px;
+        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+        background: var(--page);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      h1 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+      .muted { color: var(--muted); font-size: 12px; }
+      input {
+        width: 100%;
+        padding: 8px 10px;
+        margin-bottom: 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        font-size: 13px;
+        outline: none;
+      }
+      input:focus { border-color: var(--accent); }
+      button {
+        width: 100%;
+        padding: 9px;
+        border: none;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--surface);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--line);
+        margin-top: 8px;
+      }
+      .hidden { display: none; }
+      .page-title {
+        font-weight: 500;
+        font-size: 13px;
+        margin-bottom: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .page-url {
+        font-size: 11px;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        margin-bottom: 12px;
+      }
+      #status { font-size: 12px; margin-top: 10px; min-height: 16px; }
+      .ok { color: #16a34a; }
+      .err { color: #ef4444; }
+    </style>
+  </head>
+  <body>
+    <h1>mymind</h1>
+
+    <!-- Login view -->
+    <section id="login-view" class="hidden">
+      <p class="muted" style="margin-top: 0">Sign in to save pages.</p>
+      <input id="email" type="email" placeholder="Email" autocomplete="username" />
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" />
+      <button id="login-btn">Sign in</button>
+    </section>
+
+    <!-- Capture view -->
+    <section id="capture-view" class="hidden">
+      <div class="page-title" id="page-title"></div>
+      <div class="page-url" id="page-url"></div>
+      <button id="save-btn">Save to mymind</button>
+      <button id="logout-btn" class="secondary">Sign out</button>
+    </section>
+
+    <div id="status"></div>
+
+    <script src="config.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
