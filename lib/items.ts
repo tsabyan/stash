@@ -3,6 +3,20 @@ import type { ItemsPage, ItemWithTags } from "@/lib/types";
 
 export const PAGE_SIZE = 30;
 
+/**
+ * Build a prefix `to_tsquery` string from raw user input: each word becomes
+ * `word:*` so partial typing matches (e.g. "kenap" → "kenapa"). Strips
+ * tsquery operator characters to keep the query safe.
+ */
+function toPrefixQuery(raw: string): string {
+  const words = raw
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w) => w.replace(/[^\p{L}\p{N}]/gu, ""))
+    .filter(Boolean);
+  return words.map((w) => `${w}:*`).join(" & ");
+}
+
 export type ItemRow = Record<string, unknown> & {
   created_at: string;
   item_tags?: { source: string; tags: { id: string; name: string } | null }[];
@@ -58,7 +72,9 @@ export async function listItems(
   if (tagItemIds) query = query.in("id", tagItemIds);
   if (opts.color) query = query.eq("metadata->>color_bucket", opts.color);
   if (opts.q) {
-    query = query.textSearch("fts", opts.q, { type: "websearch", config: "simple" });
+    const tsquery = toPrefixQuery(opts.q);
+    // Prefix match so "kenap" finds "kenapa" (simple config does no stemming).
+    if (tsquery) query = query.textSearch("fts", tsquery, { config: "simple" });
   }
   if (opts.cursor) query = query.lt("created_at", opts.cursor);
 

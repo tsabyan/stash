@@ -29,8 +29,9 @@ function bucketOf(r: number, g: number, b: number): ColorBucket {
   const d = max - min;
   const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
 
-  // Low saturation or near-black/white → neutral.
-  if (s < 0.15 || l < 0.08 || l > 0.95) return "neutral";
+  // Low chroma/saturation or near-black/white → neutral. The chroma (d) guard
+  // catches near-white/near-black, where the saturation formula is unstable.
+  if (d < 0.1 || s < 0.15 || l < 0.1 || l > 0.9) return "neutral";
 
   let h = 0;
   if (max === rn) h = ((gn - bn) / d) % 6;
