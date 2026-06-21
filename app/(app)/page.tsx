@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { listItems } from "@/lib/items";
 import { signOut } from "../(auth)/actions";
 import CaptureBar from "@/components/CaptureBar";
 import MasonryGrid from "@/components/MasonryGrid";
 import SearchBar from "@/components/SearchBar";
+import EnrichmentPoller from "@/components/EnrichmentPoller";
 
 export const dynamic = "force-dynamic";
 
@@ -11,15 +13,16 @@ export const dynamic = "force-dynamic";
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; tag?: string }>;
 }) {
-  const { q } = await searchParams;
+  const { q, tag } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { items } = await listItems(supabase, { q });
+  const { items } = await listItems(supabase, { q, tag });
+  const pending = items.some((i) => !i.enriched);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-8">
@@ -40,7 +43,20 @@ export default async function HomePage({
       </header>
 
       <CaptureBar />
+
+      {tag && (
+        <div className="mt-6 flex items-center justify-center gap-2 text-sm text-muted">
+          <span>
+            Filtered by <span className="text-ink">#{tag}</span>
+          </span>
+          <Link href="/" className="underline-offset-2 hover:underline">
+            clear
+          </Link>
+        </div>
+      )}
+
       <MasonryGrid items={items} />
+      <EnrichmentPoller pending={pending} />
     </main>
   );
 }
