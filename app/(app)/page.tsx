@@ -1,22 +1,33 @@
 import { createClient } from "@/lib/supabase/server";
+import { listItems } from "@/lib/items";
 import { signOut } from "../(auth)/actions";
+import CaptureBar from "@/components/CaptureBar";
+import MasonryGrid from "@/components/MasonryGrid";
+import SearchBar from "@/components/SearchBar";
 
-/**
- * Main grid (protected). Phase 0 placeholder — the masonry grid, capture bar,
- * and search land in Phase 1.
- */
-export default async function HomePage() {
+export const dynamic = "force-dynamic";
+
+/** Main grid (protected). Instant capture + masonry of saved items. */
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const { items } = await listItems(supabase, { q });
+
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-10">
-      <header className="flex items-center justify-between">
+    <main className="mx-auto w-full max-w-6xl px-6 py-8">
+      <header className="mb-10 flex items-center justify-between gap-4">
         <h1 className="text-xl font-semibold tracking-tight">mymind</h1>
-        <div className="flex items-center gap-3 text-sm text-muted">
-          <span>{user?.email}</span>
+        <div className="flex flex-1 items-center justify-end gap-3 text-sm text-muted">
+          <SearchBar />
+          <span className="hidden sm:inline">{user?.email}</span>
           <form action={signOut}>
             <button
               type="submit"
@@ -28,12 +39,8 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <section className="mt-24 text-center text-muted">
-        <p className="text-base">Nothing here yet.</p>
-        <p className="mt-1 text-sm">
-          Capture and the grid arrive in Phase 1.
-        </p>
-      </section>
+      <CaptureBar />
+      <MasonryGrid items={items} />
     </main>
   );
 }
