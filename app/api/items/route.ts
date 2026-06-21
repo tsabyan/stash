@@ -1,7 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { listItems } from "@/lib/items";
+import { enrichItem } from "@/lib/enrich";
 import type { ItemType } from "@/lib/types";
 
 const createSchema = z.object({
@@ -78,7 +79,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  // TODO (Phase 2): fire-and-forget POST /api/enrich { itemId: data.id }.
+  // Enrich after the response is sent — capture is never blocked by AI.
+  // Links wait until the client patches in Open Graph data, then trigger
+  // enrich via /api/enrich so tags use the page title/description.
+  if (type !== "link") after(() => enrichItem(data.id));
 
   return NextResponse.json({ item: { ...data, tags: [] } }, { status: 201 });
 }

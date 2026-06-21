@@ -30,14 +30,27 @@ export function toItemWithTags(row: ItemRow): ItemWithTags {
  */
 export async function listItems(
   supabase: SupabaseClient,
-  opts: { q?: string | null; cursor?: string | null } = {}
+  opts: { q?: string | null; cursor?: string | null; tag?: string | null } = {}
 ): Promise<ItemsPage> {
+  // Tag filter: resolve item ids carrying the tag first, so cards still show
+  // all of their tags (not just the matched one).
+  let tagItemIds: string[] | null = null;
+  if (opts.tag) {
+    const { data } = await supabase
+      .from("item_tags")
+      .select("item_id, tags!inner(name)")
+      .eq("tags.name", opts.tag);
+    tagItemIds = (data ?? []).map((r: { item_id: string }) => r.item_id);
+    if (tagItemIds.length === 0) return { items: [], nextCursor: null };
+  }
+
   let query = supabase
     .from("items")
     .select("*, item_tags(source, tags(id, name))")
     .order("created_at", { ascending: false })
     .limit(PAGE_SIZE + 1);
 
+  if (tagItemIds) query = query.in("id", tagItemIds);
   if (opts.q) {
     query = query.textSearch("fts", opts.q, { type: "websearch", config: "simple" });
   }

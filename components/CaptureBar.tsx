@@ -81,6 +81,13 @@ export default function CaptureBar() {
       });
     } catch {
       // Preview is best-effort; the link is already saved.
+    } finally {
+      // Enrich now that any OG title/description is in place.
+      await fetch("/api/enrich", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ itemId }),
+      }).catch(() => {});
     }
   }
 

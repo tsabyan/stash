@@ -4,31 +4,33 @@ import type { ItemWithTags } from "@/lib/types";
 /** A single masonry card. Variable height, subtle lift on hover. */
 export default function ItemCard({ item }: { item: ItemWithTags }) {
   return (
-    <Link
-      href={`/item/${item.id}`}
-      className="group mb-4 block break-inside-avoid rounded-card border border-line bg-surface p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-    >
-      {item.type === "link" && item.url ? (
-        <LinkBody item={item} />
-      ) : item.type === "image" && item.media_url ? (
-        <ImageBody item={item} />
-      ) : (
-        <TextBody item={item} />
-      )}
+    <div className="group mb-4 break-inside-avoid overflow-hidden rounded-card border border-line bg-surface shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      {/* Body links to the detail view. */}
+      <Link href={`/item/${item.id}`} className="block p-4">
+        {item.type === "link" && item.url ? (
+          <LinkBody item={item} />
+        ) : item.type === "image" && item.media_url ? (
+          <ImageBody item={item} />
+        ) : (
+          <TextBody item={item} />
+        )}
+      </Link>
 
+      {/* Tag chips filter the grid; kept outside the detail link. */}
       {item.tags.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 px-4 pb-4">
           {item.tags.map((t) => (
-            <span
+            <Link
               key={t.id}
-              className="rounded-full bg-page px-2 py-0.5 text-xs text-muted"
+              href={`/?tag=${encodeURIComponent(t.name)}`}
+              className="rounded-full bg-page px-2 py-0.5 text-xs text-muted transition-colors hover:text-ink"
             >
               {t.name}
-            </span>
+            </Link>
           ))}
         </div>
       )}
-    </Link>
+    </div>
   );
 }
 
