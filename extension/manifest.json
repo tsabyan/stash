@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "mymind — Save to app",
+  "version": "0.1.0",
+  "description": "Save the current page to your mymind second brain in one click.",
+  "action": {
+    "default_title": "Save to mymind",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": [
+    "https://fknmlbbpostfpaojytvw.supabase.co/*",
+    "http://localhost:3000/*"
+  ]
+}

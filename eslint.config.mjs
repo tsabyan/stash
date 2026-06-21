@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Browser-global files outside the Next app (run standalone, not bundled).
+    "extension/**",
+    "public/sw.js",
   ]),
 ]);
 

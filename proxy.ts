@@ -9,10 +9,11 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except:
+     * - /api (route handlers authenticate themselves)
      * - _next/static, _next/image (build assets)
-     * - favicon and common static files
+     * - favicon, manifest, service worker, and common static files
      * - /auth (Supabase auth callbacks)
      */
-    "/((?!_next/static|_next/image|favicon.ico|auth|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|auth|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
