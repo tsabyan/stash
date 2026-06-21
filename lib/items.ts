@@ -1,6 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ItemsPage, ItemWithTags } from "@/lib/types";
-import { embed } from "@/lib/ai";
 
 const SELECT = "*, item_tags(source, tags(id, name))";
 
@@ -21,45 +20,45 @@ function toPrefixQuery(raw: string): string {
 }
 
 /**
- * Hybrid search: keyword (prefix FTS) results first, then semantic matches the
- * keyword pass missed (by cosine similarity). Embedding the query finds items
- * by meaning even with no shared words; falls back to keyword-only if the
- * embedding provider is unset/unavailable.
+ * Keyword search: full-text matches on title/content first, then items whose
+ * tag name contains the query (so "ind" finds #indonesia, "social" finds
+ * #social media). Results are deduped, keyword matches ranked ahead of
+ * tag-only matches.
  */
 export async function searchItems(
   supabase: SupabaseClient,
   opts: { q: string; tag?: string | null; color?: string | null }
 ): Promise<ItemsPage> {
   const keyword = await listItems(supabase, opts);
-  const keywordIds = new Set(keyword.items.map((i) => i.id));
+  const seen = new Set(keyword.items.map((i) => i.id));
 
-  const vector = await embed(opts.q);
-  let semantic: ItemWithTags[] = [];
+  // Tag-name substring match (drop leading '#' and LIKE wildcards from input).
+  const term = opts.q.replace(/[#%_]/g, "").trim();
+  let tagItems: ItemWithTags[] = [];
 
-  if (vector.length > 0) {
-    const { data } = await supabase.rpc("match_items", {
-      query_embedding: vector,
-      match_count: 30,
-    });
-    const ids = (data ?? [])
-      .filter((r: { similarity: number }) => r.similarity >= 0.5)
-      .map((r: { id: string }) => r.id)
-      .filter((id: string) => !keywordIds.has(id));
+  if (term) {
+    const { data } = await supabase
+      .from("item_tags")
+      .select("item_id, tags!inner(name)")
+      .ilike("tags.name", `%${term}%`);
+    const ids = [
+      ...new Set((data ?? []).map((r: { item_id: string }) => r.item_id)),
+    ].filter((id) => !seen.has(id));
 
     if (ids.length > 0) {
-      let q = supabase.from("items").select(SELECT).in("id", ids);
+      let q = supabase
+        .from("items")
+        .select(SELECT)
+        .in("id", ids)
+        .order("created_at", { ascending: false });
       if (opts.color) q = q.eq("metadata->>color_bucket", opts.color);
       const { data: rows } = await q;
-      const byId = new Map(
-        (rows ?? []).map((r) => [(r as { id: string }).id, toItemWithTags(r as ItemRow)])
-      );
-      // Preserve similarity order from the RPC.
-      semantic = ids.map((id: string) => byId.get(id)).filter(Boolean) as ItemWithTags[];
+      tagItems = (rows ?? []).map((r) => toItemWithTags(r as ItemRow));
     }
   }
 
   return {
-    items: [...keyword.items, ...semantic].slice(0, PAGE_SIZE),
+    items: [...keyword.items, ...tagItems].slice(0, PAGE_SIZE),
     nextCursor: null,
   };
 }
