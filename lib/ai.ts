@@ -59,10 +59,58 @@ export async function summarize(text: string): Promise<string> {
   return text.replace(/\s+/g, " ").trim().slice(0, 280);
 }
 
-/** Embeddings — implemented in Phase 3 (semantic search). */
+// Embeddings use a separate, LOCKED provider/model (changing it requires
+// re-embedding everything). Default: Gemini text-embedding-004 (768 dims).
+const EMBEDDING_PROVIDER = process.env.EMBEDDING_PROVIDER ?? "gemini";
+const EMBEDDING_MODEL = process.env.EMBEDDING_MODEL || "gemini-embedding-001";
+const EMBEDDING_DIM = Number(process.env.EMBEDDING_DIM) || 768; // matches schema vector(768)
+
+/** Embed text into a vector. Returns [] on failure (caller skips storing). */
 export async function embed(text: string): Promise<number[]> {
-  void text;
-  throw new Error("embed() not implemented until Phase 3");
+  const input = text.replace(/\s+/g, " ").trim().slice(0, 2000);
+  if (!input) return [];
+  try {
+    if (EMBEDDING_PROVIDER === "gemini") return await embedGemini(input);
+    if (EMBEDDING_PROVIDER === "openai") return await embedOpenAI(input);
+    return await embedGemini(input);
+  } catch (e) {
+    console.error("embed failed:", e);
+    return [];
+  }
+}
+
+async function embedGemini(input: string): Promise<number[]> {
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${EMBEDDING_MODEL}:embedContent?key=${process.env.EMBEDDING_API_KEY}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: `models/${EMBEDDING_MODEL}`,
+        content: { parts: [{ text: input }] },
+        outputDimensionality: EMBEDDING_DIM,
+      }),
+      signal: AbortSignal.timeout(15000),
+    }
+  );
+  if (!res.ok) throw new Error(`embed ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  return data.embedding?.values ?? [];
+}
+
+async function embedOpenAI(input: string): Promise<number[]> {
+  const res = await fetch("https://api.openai.com/v1/embeddings", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.EMBEDDING_API_KEY}`,
+    },
+    body: JSON.stringify({ model: EMBEDDING_MODEL, input }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`embed ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  return data.data?.[0]?.embedding ?? [];
 }
 
 // ── Provider calls ──────────────────────────────────────────────────────────
