@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ItemsPage, ItemWithTags } from "@/lib/types";
 
+// Schema-agnostic client type (the app targets a custom Postgres schema, so the
+// default "public"-typed SupabaseClient doesn't match).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type DbClient = SupabaseClient<any, any, any>;
+
 const SELECT = "*, item_tags(source, tags(id, name))";
 
 export const PAGE_SIZE = 30;
@@ -26,7 +31,7 @@ function toPrefixQuery(raw: string): string {
  * tag-only matches.
  */
 export async function searchItems(
-  supabase: SupabaseClient,
+  supabase: DbClient,
   opts: { q: string; tag?: string | null; color?: string | null }
 ): Promise<ItemsPage> {
   const keyword = await listItems(supabase, opts);
@@ -70,7 +75,7 @@ export type ItemRow = Record<string, unknown> & {
 
 /** Distinct color buckets present across the user's items (for the filter). */
 export async function listColorBuckets(
-  supabase: SupabaseClient
+  supabase: DbClient
 ): Promise<string[]> {
   const { data } = await supabase
     .from("items")
@@ -106,7 +111,7 @@ export function toItemWithTags(row: ItemRow): ItemWithTags {
  * `q` runs full-text search; `cursor` is the created_at of the last seen item.
  */
 export async function listItems(
-  supabase: SupabaseClient,
+  supabase: DbClient,
   opts: {
     q?: string | null;
     cursor?: string | null;
