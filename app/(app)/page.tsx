@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { listItems, searchItems } from "@/lib/items";
+import { listItems, searchItems, listColorBuckets } from "@/lib/items";
 import { signOut } from "../(auth)/actions";
 import CaptureBar from "@/components/CaptureBar";
 import MasonryGrid from "@/components/MasonryGrid";
@@ -25,9 +25,12 @@ export default async function HomePage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { items } = q
-    ? await searchItems(supabase, { q, tag, color })
-    : await listItems(supabase, { tag, color });
+  const [{ items }, colorBuckets] = await Promise.all([
+    q
+      ? searchItems(supabase, { q, tag, color })
+      : listItems(supabase, { tag, color }),
+    listColorBuckets(supabase),
+  ]);
   const pending = items.some((i) => !i.enriched);
   const filtered = Boolean(q || tag || color);
 
@@ -58,9 +61,11 @@ export default async function HomePage({
 
       <CaptureBar />
 
-      <div className="mt-6">
-        <ColorFilter active={color} />
-      </div>
+      {colorBuckets.length > 0 && (
+        <div className="mt-6">
+          <ColorFilter available={colorBuckets} active={color} />
+        </div>
+      )}
 
       {(tag || color || q) && (
         <div className="mt-4 flex items-center justify-center gap-2 text-sm text-muted">
