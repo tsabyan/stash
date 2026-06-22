@@ -68,6 +68,23 @@ export type ItemRow = Record<string, unknown> & {
   item_tags?: { source: string; tags: { id: string; name: string } | null }[];
 };
 
+/** Distinct color buckets present across the user's items (for the filter). */
+export async function listColorBuckets(
+  supabase: SupabaseClient
+): Promise<string[]> {
+  const { data } = await supabase
+    .from("items")
+    .select("bucket:metadata->>color_bucket")
+    .not("metadata->>color_bucket", "is", null);
+  return [
+    ...new Set(
+      (data ?? [])
+        .map((r: { bucket: string | null }) => r.bucket)
+        .filter((b): b is string => !!b)
+    ),
+  ];
+}
+
 /** Flatten a joined item row into an ItemWithTags, dropping the embedding. */
 export function toItemWithTags(row: ItemRow): ItemWithTags {
   const { item_tags, ...rest } = row;

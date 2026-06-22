@@ -3,11 +3,24 @@
 import Link from "next/link";
 import { COLOR_SWATCHES } from "@/lib/color";
 
-/** A quiet row of color dots. Click to filter the grid by dominant color. */
-export default function ColorFilter({ active }: { active?: string }) {
+/**
+ * A quiet row of color dots — only the colors that actually appear in the
+ * user's items. Click to filter the grid by dominant color. Renders nothing
+ * when no item has a color yet.
+ */
+export default function ColorFilter({
+  available,
+  active,
+}: {
+  available: string[];
+  active?: string;
+}) {
+  const swatches = COLOR_SWATCHES.filter((s) => available.includes(s.bucket));
+  if (swatches.length === 0) return null;
+
   return (
     <div className="flex items-center justify-center gap-2">
-      {COLOR_SWATCHES.map(({ bucket, hex }) => {
+      {swatches.map(({ bucket, hex }) => {
         const isActive = active === bucket;
         return (
           <Link
