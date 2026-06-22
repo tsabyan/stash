@@ -9,9 +9,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "mymind",
+  title: "Stash",
   description: "Save anything in a second. Find it again anytime. Without organizing a thing.",
-  appleWebApp: { capable: true, title: "mymind", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Stash", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

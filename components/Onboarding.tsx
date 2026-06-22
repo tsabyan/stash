@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const KEY = "mymind_onboarded";
+const KEY = "stash_onboarded";
 
 /** A calm first-run welcome. Shown until dismissed (remembered locally). */
 export default function Onboarding() {
@@ -23,7 +23,7 @@ export default function Onboarding() {
 
   return (
     <div className="mx-auto mt-10 max-w-2xl rounded-card border border-line bg-surface p-6 text-center">
-      <h2 className="text-lg font-semibold tracking-tight">Welcome to mymind</h2>
+      <h2 className="text-lg font-semibold tracking-tight">Welcome to Stash</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-muted">
         Save anything — paste a link, jot a note, or drop an image above. No
         folders, no filing. Tags appear on their own, and search finds it later.

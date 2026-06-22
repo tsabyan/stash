@@ -34,7 +34,7 @@ export default async function HomePage({
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-8">
       <header className="sticky top-0 z-20 -mx-6 mb-10 flex items-center justify-between gap-4 border-b border-line/60 bg-page/80 px-6 py-3 backdrop-blur">
-        <h1 className="text-xl font-semibold tracking-tight">mymind</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Stash</h1>
         <div className="flex flex-1 items-center justify-end gap-3 text-sm text-muted">
           <SearchBar />
           <Link

@@ -90,7 +90,7 @@ export async function fetchOpenGraph(url: string): Promise<OgData> {
   let html: string;
   try {
     const res = await fetch(url, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; mymindbot/1.0)" },
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; stashbot/1.0)" },
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return empty;

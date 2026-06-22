@@ -7,7 +7,7 @@
 
 ## About the Project
 
-A "second brain" app like mymind: save anything (links, notes, images, quotes) without organizing it. AI handles tagging & search behind the scenes. Private, visual, minimal.
+Stash — a "second brain" app (inspired by mymind): save anything (links, notes, images, quotes) without organizing it. AI handles tagging & search behind the scenes. Private, visual, minimal.
 
 Also read: `plan.md`, `prd.md`, `technical-spec.md`, `design-guidelines.md`, `task-breakdown.md`.
 

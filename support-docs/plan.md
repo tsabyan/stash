@@ -1,4 +1,4 @@
-# Development Plan — "Second Brain" App (mymind-like)
+# Development Plan — Stash (a "Second Brain" App, inspired by mymind)
 
 > **Assumptions I'm using** (change these if they don't fit):
 > - Initial target: solo / small team, built incrementally (MVP first).
@@ -10,7 +10,7 @@
 
 ## 1. Vision & Core Concept
 
-mymind is a "second brain" that **saves anything without requiring you to organize it**. Its philosophy:
+Stash is a "second brain" that **saves anything without requiring you to organize it** (inspired by mymind). Its philosophy:
 
 - **Instant capture** — save links, notes, quotes, articles, screenshots, and videos in one click.
 - **Zero-effort organization** — no folders. AI tags, groups, and makes everything searchable.
@@ -159,7 +159,7 @@ Run this **asynchronously** (background job/queue) so the UI stays instant. The 
 
 ## 8. Business Model
 
-mymind uses a **pure subscription** (no permanent free tier, with a trial). Your options:
+Stash uses a **pure subscription** (no permanent free tier, with a trial), like mymind. Your options:
 
 - **Freemium**: free up to X items, then subscription.
 - **Full subscription**: 14-day trial → monthly/annual.
@@ -185,4 +185,4 @@ mymind uses a **pure subscription** (no permanent free tier, with a trial). Your
 4. Add Open Graph fetching for links.
 5. Only touch AI once capture + grid feel smooth.
 
-> Start with **instant capture and a beautiful grid**. That's the heart of the mymind experience — everything else is a layer on top.
+> Start with **instant capture and a beautiful grid**. That's the heart of the Stash experience — everything else is a layer on top.

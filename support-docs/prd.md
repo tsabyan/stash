@@ -1,4 +1,4 @@
-# PRD — "Second Brain" App (mymind-like)
+# PRD — Stash (a "Second Brain" App, inspired by mymind)
 
 **Version:** 0.1 (MVP)
 **Status:** Draft
