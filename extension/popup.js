@@ -1,4 +1,4 @@
-// mymind extension popup. Dependency-free: talks to Supabase Auth (REST) for
+// Stash extension popup. Dependency-free: talks to Supabase Auth (REST) for
 // tokens and to the app's /api/capture endpoint to save the current page.
 
 const $ = (id) => document.getElementById(id);

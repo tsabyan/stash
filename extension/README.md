@@ -1,6 +1,6 @@
-# mymind browser extension
+# Stash browser extension
 
-Manifest V3 extension to save the current page to mymind in one click.
+Manifest V3 extension to save the current page to Stash in one click.
 
 ## Load it (development)
 
@@ -9,7 +9,7 @@ Manifest V3 extension to save the current page to mymind in one click.
 2. Open `chrome://extensions`.
 3. Enable **Developer mode** (top-right).
 4. Click **Load unpacked** → select this `extension/` folder.
-5. Pin the extension, click it, sign in with your mymind account, then **Save to mymind**.
+5. Pin the extension, click it, sign in with your Stash account, then **Save to Stash**.
 
 ## Config
 

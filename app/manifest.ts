@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest & {
   share_target?: unknown;
 } {
   return {
-    name: "mymind",
-    short_name: "mymind",
+    name: "Stash",
+    short_name: "Stash",
     description: "Save anything. Find it again. Without organizing a thing.",
     start_url: "/",
     display: "standalone",

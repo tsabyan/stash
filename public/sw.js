@@ -1,7 +1,7 @@
 // Minimal service worker — enables PWA install + a basic offline fallback.
 // Keeps it conservative: only caches the app shell, never API or auth requests.
 
-const CACHE = "mymind-v1";
+const CACHE = "stash-v1";
 const SHELL = ["/"];
 
 self.addEventListener("install", (event) => {
