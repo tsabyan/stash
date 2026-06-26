@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { ItemWithTags } from "@/lib/types";
+import type { ItemWithTags, Tag } from "@/lib/types";
+import { getAttachments } from "@/lib/attachments";
 
 /** Calm detail view. Edit/delete actions stay quiet until used. */
 export default function ItemDetail({ item }: { item: ItemWithTags }) {
@@ -13,7 +14,12 @@ export default function ItemDetail({ item }: { item: ItemWithTags }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
 
-  const image = typeof item.metadata?.image === "string" ? item.metadata.image : null;
+  // Links show their OG preview image; everything else shows its attachments.
+  const linkImage =
+    item.type === "link" && typeof item.metadata?.image === "string"
+      ? item.metadata.image
+      : null;
+  const attachments = getAttachments(item);
 
   async function save() {
     setError(null);
@@ -49,13 +55,43 @@ export default function ItemDetail({ item }: { item: ItemWithTags }) {
         ← Back
       </button>
 
-      {image && (
+      {linkImage && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={image}
+          src={linkImage}
           alt={item.title ?? ""}
           className="mb-6 w-full rounded-card object-cover"
         />
+      )}
+
+      {attachments.length > 0 && (
+        <div className="mb-6 space-y-4">
+          {attachments.map((a, i) =>
+            a.kind === "image" ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={i}
+                src={a.url}
+                alt={a.name}
+                className="w-full rounded-card object-cover"
+              />
+            ) : (
+              <a
+                key={i}
+                href={a.url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 transition-colors hover:border-accent"
+              >
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6" />
+                </svg>
+                <span className="min-w-0 truncate font-medium">{a.name}</span>
+              </a>
+            )
+          )}
+        </div>
       )}
 
       {editing ? (
@@ -93,15 +129,7 @@ export default function ItemDetail({ item }: { item: ItemWithTags }) {
         </>
       )}
 
-      {item.tags.length > 0 && (
-        <div className="mt-6 flex flex-wrap gap-1.5">
-          {item.tags.map((t) => (
-            <span key={t.id} className="rounded-full bg-page px-2 py-0.5 text-xs text-muted">
-              {t.name}
-            </span>
-          ))}
-        </div>
-      )}
+      <TagEditor itemId={item.id} initial={item.tags} />
 
       {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
 
@@ -141,5 +169,115 @@ export default function ItemDetail({ item }: { item: ItemWithTags }) {
         )}
       </div>
     </article>
+  );
+}
+
+/** Manual tag editor: shows current tags, add from existing or create new. */
+function TagEditor({ itemId, initial }: { itemId: string; initial: Tag[] }) {
+  const [tags, setTags] = useState<Tag[]>(initial);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  // Load the user's tags once, for autocomplete.
+  useEffect(() => {
+    fetch("/api/tags")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.tags) setSuggestions(d.tags.map((t: { name: string }) => t.name));
+      })
+      .catch(() => {});
+  }, []);
+
+  async function add(name: string) {
+    const clean = name.trim();
+    if (!clean || busy) return;
+    // Already on this item? skip.
+    if (tags.some((t) => t.name.toLowerCase() === clean.toLowerCase())) {
+      setInput("");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/items/${itemId}/tags`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: clean }),
+      });
+      if (res.ok) {
+        const { tag } = await res.json();
+        setTags((prev) => [...prev, tag]);
+        setSuggestions((prev) =>
+          prev.includes(tag.name) ? prev : [...prev, tag.name]
+        );
+        setInput("");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(tagId: string) {
+    setTags((prev) => prev.filter((t) => t.id !== tagId));
+    await fetch(`/api/items/${itemId}/tags`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tagId }),
+    }).catch(() => {});
+  }
+
+  const available = suggestions.filter(
+    (s) => !tags.some((t) => t.name.toLowerCase() === s.toLowerCase())
+  );
+
+  return (
+    <div className="mt-6">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {tags.map((t) => (
+          <span
+            key={t.id}
+            className="group inline-flex items-center gap-1 rounded-full bg-page px-2 py-0.5 text-xs text-muted"
+          >
+            {t.name}
+            <button
+              type="button"
+              onClick={() => remove(t.id)}
+              title="Remove tag"
+              className="text-muted/60 transition-colors hover:text-red-500"
+            >
+              ×
+            </button>
+          </span>
+        ))}
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void add(input);
+        }}
+        className="mt-2 flex gap-2"
+      >
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          list="tag-suggestions"
+          placeholder="Add a tag…"
+          className="w-44 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs outline-none focus:border-accent"
+        />
+        <datalist id="tag-suggestions">
+          {available.map((s) => (
+            <option key={s} value={s} />
+          ))}
+        </datalist>
+        <button
+          type="submit"
+          disabled={busy || !input.trim()}
+          className="rounded-lg border border-line px-2.5 py-1 text-xs transition-colors hover:border-accent disabled:opacity-40"
+        >
+          Add
+        </button>
+      </form>
+    </div>
   );
 }

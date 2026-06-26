@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateTags } from "@/lib/ai";
+import { aiEnabled } from "@/lib/config";
 
 /**
  * Enrich a saved item with AI tags. Runs after the capture response (never
@@ -9,6 +10,9 @@ import { generateTags } from "@/lib/ai";
  * identical earlier item instead of re-calling the model.
  */
 export async function enrichItem(itemId: string): Promise<void> {
+  // AI off → skip enrichment entirely; tags are added manually instead.
+  if (!aiEnabled) return;
+
   const supabase = createAdminClient();
 
   const { data: item, error } = await supabase
