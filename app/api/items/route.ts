@@ -6,7 +6,7 @@ import { enrichItem } from "@/lib/enrich";
 import type { ItemType } from "@/lib/types";
 
 const createSchema = z.object({
-  type: z.enum(["link", "note", "image", "quote"]).optional(),
+  type: z.enum(["link", "note", "image", "quote", "file"]).optional(),
   title: z.string().trim().max(500).optional(),
   content: z.string().trim().max(20000).optional(),
   url: z.string().url().optional(),

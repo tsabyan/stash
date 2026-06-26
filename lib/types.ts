@@ -1,6 +1,6 @@
 // Shared types. Mirror the DB schema in supabase/migrations.
 
-export type ItemType = "link" | "note" | "image" | "quote";
+export type ItemType = "link" | "note" | "image" | "quote" | "file";
 
 export type TagSource = "ai" | "manual";
 
@@ -8,6 +8,15 @@ export interface Tag {
   id: string;
   name: string;
   source: TagSource;
+}
+
+/** One uploaded file attached to an item. Items can hold several. */
+export interface ItemAttachment {
+  url: string;
+  kind: "image" | "file";
+  name: string;
+  size?: number;
+  mime?: string | null;
 }
 
 export interface Item {
